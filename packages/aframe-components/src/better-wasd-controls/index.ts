@@ -35,6 +35,7 @@ export type BetterWASDControlsProps = {
   embedded: boolean;
   enabled: boolean;
   fly: boolean;
+  ignoreHandledKeyboardEvents: boolean;
   wsAxis: 'x' | 'y' | 'z';
   wsEnabled: boolean;
   wsInverted: boolean;
@@ -73,6 +74,7 @@ AFrame.registerComponent('better-wasd-controls', {
     embedded: { default: false },
     enabled: { default: true },
     fly: { default: false },
+    ignoreHandledKeyboardEvents: { default: false },
     wsAxis: { default: 'z', oneOf: ['x', 'y', 'z'] },
     wsEnabled: { default: true },
     wsInverted: { default: false },
@@ -278,6 +280,12 @@ AFrame.registerComponent('better-wasd-controls', {
   },
 
   onKeyDown(this: BetterWASDControlsComponent, event: KeyboardEvent) {
+    // Skip events that another handler has already consumed, e.g. arrow keys
+    // that moved a focused slider.
+    if (this.data.ignoreHandledKeyboardEvents && event.defaultPrevented) {
+      return;
+    }
+
     if (
       !this.data.embedded &&
       !shouldCaptureKeyEvent(event, this.data.acceptsKeyboardEvent)

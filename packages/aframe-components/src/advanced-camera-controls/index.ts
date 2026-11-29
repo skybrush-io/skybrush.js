@@ -104,6 +104,7 @@ export type AdvancedCameraControlsProps = {
   embedded: boolean;
   enabled: boolean;
   fly: boolean;
+  ignoreHandledKeyboardEvents: boolean;
   maxAltitude: number;
   minAltitude: number;
   maxZoom: number;
@@ -218,6 +219,7 @@ AFrame.registerComponent('advanced-camera-controls', {
     embedded: { default: false },
     enabled: { default: true },
     fly: { default: false },
+    ignoreHandledKeyboardEvents: { default: false },
     maxAltitude: { default: Number.NaN, type: 'number' },
     minAltitude: { default: Number.NaN, type: 'number' },
     maxZoom: { default: 5 },
@@ -868,6 +870,12 @@ AFrame.registerComponent('advanced-camera-controls', {
   },
 
   _onKeyDown(this: AdvancedCameraControlsComponent, event: KeyboardEvent) {
+    // Skip events that another handler has already consumed, e.g. arrow keys
+    // that moved a focused slider.
+    if (this.data.ignoreHandledKeyboardEvents && event.defaultPrevented) {
+      return;
+    }
+
     if (
       !this.data.embedded &&
       !shouldCaptureKeyEvent(event, this.data.acceptsKeyboardEvent)
@@ -878,7 +886,7 @@ AFrame.registerComponent('advanced-camera-controls', {
     if (event.key === '+') {
       // Zoom in
       this.zoomInByMultiplicative(this.data.zoomStep);
-    } else {
+    } else if (event.key === '-') {
       // Zoom out
       this.zoomInByMultiplicative(1 / this.data.zoomStep);
     }
