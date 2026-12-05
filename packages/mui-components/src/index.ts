@@ -1,4 +1,7 @@
 import BackgroundHint, { type BackgroundHintProps } from './BackgroundHint.js';
+import BlurredBackdrop, {
+  type BlurredBackdropProps,
+} from './BlurredBackdrop.js';
 import DialogAppBar, { type DialogAppBarProps } from './DialogAppBar.js';
 import DialogTabs, { type DialogTabsProps } from './DialogTabs.js';
 import DialogToolbar, { type DialogToolbarProps } from './DialogToolbar.js';
@@ -54,6 +57,7 @@ import TransparentList, {
 
 export {
   BackgroundHint,
+  BlurredBackdrop,
   DialogAppBar,
   DialogTabs,
   DialogToolbar,
@@ -90,6 +94,7 @@ export * as keyframes from './keyframes.js';
 
 export type {
   BackgroundHintProps,
+  BlurredBackdropProps,
   DialogAppBarProps,
   DialogTabsProps,
   DialogToolbarProps,
