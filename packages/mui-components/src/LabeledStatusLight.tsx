@@ -12,22 +12,25 @@ export type LabeledStatusLightProps = Pick<
   BoxProps & {
     children: React.ReactNode;
     color?: TypographyProps['color'];
+    noWrap?: boolean;
     reversed?: boolean;
   };
 
 const LabeledStatusLight = ({
   children,
   color = 'textPrimary',
+  noWrap = true,
   reversed = false,
   size = 'normal',
   status,
   sx,
   ...rest
 }: LabeledStatusLightProps) => {
+  const padding = size === 'small' ? 1 : 2;
   const light = <StatusLight inline size={size} status={status} />;
   const label = (
     <Typography
-      noWrap
+      noWrap={noWrap}
       variant={size === 'small' ? 'body2' : 'body1'}
       color={color}
     >
@@ -46,8 +49,8 @@ const LabeledStatusLight = ({
       }}
       {...rest}
     >
-      {reversed ? <Box sx={{ pr: 1 }}>{label}</Box> : light}
-      {reversed ? light : <Box sx={{ pl: 1 }}>{label}</Box>}
+      {reversed ? <Box sx={{ pr: padding }}>{label}</Box> : light}
+      {reversed ? light : <Box sx={{ pl: padding }}>{label}</Box>}
     </Box>
   );
 };
