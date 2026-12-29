@@ -257,6 +257,9 @@ const FadeAndSlide = React.forwardRef(
         ...other,
       },
       ((state: TransitionStatus, childProps: any) => {
+        // Transitions need to inject styles and a ref into the child element,
+        // the same way as the transitions of MUI
+        // eslint-disable-next-line @eslint-react/no-clone-element
         return React.cloneElement(children, {
           style: {
             opacity: 0,

@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import os from 'node:os';
-import SSDP, { isLocalAddress, type SsdpOptions } from '../src';
+import SSDP, { isLocalAddress, type SsdpOptions } from '../dist/index.js';
 
 const NOTIFY_ALIVE = [
   'NOTIFY * HTTP/1.1',
@@ -128,11 +128,7 @@ describe('SSDP', () => {
 
   test('addUSN() composes the USN from the UDN and answers M-SEARCHes', () => {
     const ssdp = createInstance();
-    const send = jest
-      .spyOn(ssdp.sock, 'send')
-      .mockImplementation((_msg, _offset, _length, _port, _address, cb) => {
-        cb?.(null, 0);
-      });
+    const send = mockSend(ssdp);
 
     ssdp.addUSN('upnp:rootdevice');
     ssdp.sock.emit(
@@ -149,11 +145,12 @@ describe('SSDP', () => {
     );
 
     expect(send).toHaveBeenCalledTimes(1);
-    const [message, , , port, address] = send.mock.calls[0];
+    const [, , , port, address] = send.mock.calls[0];
+    const message = getSentMessage(send);
     expect(address).toBe('192.168.1.10');
     expect(port).toBe(12345);
-    expect(message.toString()).toContain('HTTP/1.1 200 OK\r\n');
-    expect(message.toString()).toContain(
+    expect(message).toContain('HTTP/1.1 200 OK\r\n');
+    expect(message).toContain(
       'USN: uuid:f40c2981-7329-40b7-8b04-27f187aecfb5::upnp:rootdevice\r\n'
     );
   });
@@ -203,11 +200,27 @@ function stubNetworkInterfaces(): void {
 }
 
 function mockSend(ssdp: SSDP) {
+  // Socket.send() is overloaded and spyOn() infers the types from one of the
+  // overloads only. The mock calls the callback if the last argument is one.
   return jest
     .spyOn(ssdp.sock, 'send')
-    .mockImplementation((_msg, _offset, _length, _port, _address, cb) => {
-      cb?.(null, 0);
+    .mockImplementation((...args: unknown[]) => {
+      const callback = args.at(-1);
+      if (typeof callback === 'function') {
+        (callback as (error: Error | null, bytes: number) => void)(null, 0);
+      }
     });
+}
+
+/**
+ * Returns the message sent in the given call of a mocked Socket.send().
+ */
+function getSentMessage(
+  send: ReturnType<typeof mockSend>,
+  callIndex = 0
+): string {
+  const [message] = send.mock.calls[callIndex];
+  return Buffer.from(message as Uint8Array).toString();
 }
 
 describe('isLocalAddress()', () => {
@@ -298,7 +311,7 @@ describe('stealth mode', () => {
     ssdp.addUSN('upnp:rootdevice');
     ssdp.sock.emit('message', M_SEARCH_ROOT_DEVICE, remoteInfo('127.0.0.1'));
 
-    expect(send.mock.calls[0][0].toString()).toContain(
+    expect(getSentMessage(send)).toContain(
       'LOCATION: http://127.0.0.1:8080/upnp/desc.html\r\n'
     );
   });
@@ -312,7 +325,7 @@ describe('location option', () => {
     ssdp.addUSN('upnp:rootdevice');
     ssdp.sock.emit('message', M_SEARCH_ROOT_DEVICE, rinfo);
 
-    expect(send.mock.calls[0][0].toString()).toContain(
+    expect(getSentMessage(send)).toContain(
       'LOCATION: http://127.0.0.1:1234\r\n'
     );
   });

@@ -5,18 +5,18 @@ import {
 } from 'set-harmonic-interval';
 
 const useHarmonicIntervalFn = (fn: () => void, delay: number | null = 0) => {
-  const latestCallback = useRef<() => void>(() => {
+  const latestCallbackRef = useRef<() => void>(() => {
     /* do nothing */
   });
 
   useEffect(() => {
-    latestCallback.current = fn;
+    latestCallbackRef.current = fn;
   });
 
   useEffect(() => {
     if (delay !== null) {
       const interval = setHarmonicInterval(() => {
-        latestCallback.current();
+        latestCallbackRef.current();
       }, delay);
       return () => {
         clearHarmonicInterval(interval);

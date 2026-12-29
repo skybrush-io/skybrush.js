@@ -78,7 +78,7 @@ function* watchUpdaterEvents(updater: UpdaterApi): Generator<any, void, any> {
   );
 
   while (true) {
-    const updateInfo = yield take(channel);
+    const updateInfo = (yield take(channel)) as UpdateInfo;
     yield put(setUpdateInfo(updateInfo));
   }
 }

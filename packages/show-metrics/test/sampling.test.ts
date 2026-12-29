@@ -1,4 +1,4 @@
-import { createTrajectoryPlayer } from '@skybrush/show-format';
+import { createTrajectoryPlayer, type Trajectory } from '@skybrush/show-format';
 
 import {
   calculateAndAggregateSamples,

@@ -1,4 +1,4 @@
-import type { YawControl} from '../dist/index.js';
+import type { YawControl } from '../dist/index.js';
 import { createYawControlPlayer } from '../dist/index.js';
 import type { Vector3 as EulerAngles } from '../dist/types.js';
 import { shuffle } from '../dist/utils.js';
@@ -130,7 +130,9 @@ test('yaw evaluation, shuffled', () => {
 
 test('deprecated getYawAt() warns once and delegates to getPoseAt()', () => {
   const { getPoseAt, getYawAt } = createYawControlPlayer(yaw);
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+    /* silence the deprecation warning */
+  });
 
   const vecA: EulerAngles = { x: 0, y: 0, z: 0 };
   const vecB: EulerAngles = { x: 0, y: 0, z: 0 };
@@ -162,10 +164,7 @@ test('yaw evaluation at multiple points, no segments', () => {
   const { getPosesAt } = createYawControlPlayer({ version: 1, setpoints: [] });
   const result = new Float32Array(3 * 2);
 
-  getPosesAt(
-    [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY],
-    result
-  );
+  getPosesAt([Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY], result);
 
   for (const value of result) {
     expect(value).toBe(0);
@@ -255,7 +254,9 @@ test('pose coordinate evaluation at multiple points, stride options', () => {
 
 test('deprecated getYawsAt() warns once and delegates to getPosesAt()', () => {
   const { getPosesAt, getYawsAt } = createYawControlPlayer(yaw);
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+    /* silence the deprecation warning */
+  });
 
   const ts = [0, 12, 20, 40, 70];
   const resultA = new Float32Array(3 * ts.length);
@@ -423,9 +424,7 @@ test('yaw angular velocity evaluation at multiple points, matches getAngularVelo
   const { getAngularVelocityFromRightAt, getAngularVelocitiesFromRightAt } =
     createYawControlPlayer(yaw);
 
-  const ts = Object.keys(expectedVelocities).map((x) =>
-    Number.parseInt(x, 10)
-  );
+  const ts = Object.keys(expectedVelocities).map((x) => Number.parseInt(x, 10));
   shuffle(ts);
 
   const result = new Float32Array(3 * ts.length);

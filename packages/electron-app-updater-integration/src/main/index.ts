@@ -1,6 +1,6 @@
 import { app } from 'electron';
 import { ipcMain as ipc } from 'electron-better-ipc';
-import electronUpdater from 'electron-updater';
+import electronUpdater, { type AppUpdater } from 'electron-updater';
 
 import { getFirstMainWindow } from '@skybrush/electron-app-framework';
 
@@ -12,7 +12,7 @@ import type {
   UpdaterApi,
 } from '../core/types.js';
 
-let _autoUpdater: any | null = null;
+let _autoUpdater: AppUpdater | null = null;
 
 type Logger = {
   info: (message: string) => void;
@@ -81,11 +81,14 @@ export function initialize({ log }: UpdaterConfiguration = {}): UpdaterApi {
   return overrideApi({
     checkForUpdates,
     isSupported: () => true,
-    quitAndInstallUpdate: async (options = {}) => quitAndInstallUpdate(options),
+    quitAndInstallUpdate: (options = {}) => {
+      quitAndInstallUpdate(options);
+      return Promise.resolve();
+    },
   });
 }
 
-export function getAutoUpdater() {
+export function getAutoUpdater(): AppUpdater {
   if (!_autoUpdater) {
     throw new Error(
       'Auto-updater is not initialized. Call initialize() first.'
@@ -153,12 +156,12 @@ function quitAndInstallUpdate(options: CheckForUpdateOptions = {}) {
  * @returns - A function that can be called to unregister the callback
  */
 function registerUpdateListener(
-  autoUpdater: any,
+  autoUpdater: AppUpdater,
   callback: (info: UpdateInfo) => void
 ): () => void {
-  let lastUpdateInfo: any = null;
+  let lastUpdateInfo: { version?: string } | null = null;
 
-  const handleUpdateAvailable = (info: any) => {
+  const handleUpdateAvailable = (info: { version?: string }) => {
     lastUpdateInfo = info;
     callback({
       available: true,
@@ -168,7 +171,7 @@ function registerUpdateListener(
     });
   };
 
-  const handleUpdateDownloaded = (info: any) => {
+  const handleUpdateDownloaded = (info: { version?: string }) => {
     lastUpdateInfo = info;
     callback({
       available: true,
@@ -183,7 +186,7 @@ function registerUpdateListener(
     callback(NO_UPDATES);
   };
 
-  const handleDownloadProgress = (info: any) => {
+  const handleDownloadProgress = (info: { percent: number }) => {
     if (lastUpdateInfo) {
       callback({
         available: true,

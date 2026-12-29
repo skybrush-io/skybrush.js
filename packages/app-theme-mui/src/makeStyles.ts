@@ -27,7 +27,7 @@ const makeStyles =
       });
 
       return result;
-    }, [stylesElement, theme]);
+    }, [theme]);
   };
 
 export default makeStyles;

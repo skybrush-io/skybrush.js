@@ -514,8 +514,14 @@ export function replaceItemOrAddToFront<T extends ItemWithId>(
  * Helper function that takes an ordered collection and ensures that the items
  * in the collection are sorted using natural sort based on their IDs.
  */
-export function useNaturalSort<T extends ItemWithId>(
+export function sortCollectionNaturally<T extends ItemWithId>(
   collection: Collection<T>
 ) {
   collection.order = orderBy(collection.order);
 }
+
+/**
+ * @deprecated Use `sortCollectionNaturally()` instead. This function is not a
+ * React hook despite its name.
+ */
+export const useNaturalSort = sortCollectionNaturally;

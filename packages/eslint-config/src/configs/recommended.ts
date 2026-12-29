@@ -60,7 +60,8 @@ const config: ConfigWithExtendsArray = [
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {
-          patterns: [{ regex: '^@mui/[^/]+$' }],
+          // Type-only imports do not affect the bundle size
+          patterns: [{ regex: '^@mui/[^/]+$', allowTypeImports: true }],
           paths: [
             {
               name: '@mui/material/Tooltip',

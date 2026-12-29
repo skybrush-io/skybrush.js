@@ -26,7 +26,7 @@ function useAsyncEffect<T>(
       return mounted;
     });
 
-    Promise.resolve(maybePromise).then(function (value) {
+    void Promise.resolve(maybePromise).then(function (value) {
       result = value;
     });
 
@@ -37,6 +37,8 @@ function useAsyncEffect<T>(
         destroy(result);
       }
     };
+    // The dependencies are forwarded from the caller of this hook
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, inputs);
 }
 

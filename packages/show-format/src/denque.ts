@@ -3,7 +3,7 @@
 
 export type IDenqueOptions = {
   capacity?: number;
-}
+};
 
 /**
  * Custom implementation of a double ended queue.
@@ -209,7 +209,7 @@ export class Denque<T> {
    */
   remove(index: number, count: number): T[] | undefined {
     let i = index;
-    let removed;
+    let removed: T[];
     let del_count = count;
     // expect a number or return undefined
     if (i !== (i | 0)) {
@@ -221,8 +221,7 @@ export class Denque<T> {
     if (i >= size || i < -size || count < 1) return void 0;
     if (i < 0) i += size;
     if (count === 1 || !count) {
-      removed = new Array(1);
-      removed[0] = this.removeOne(i);
+      removed = [this.removeOne(i)!];
       return removed;
     }
     if (i === 0 && i + count >= size) {
@@ -232,9 +231,9 @@ export class Denque<T> {
     }
     if (i + count > size) count = size - i;
     let k;
-    removed = new Array(count);
+    removed = new Array<T>(count);
     for (k = 0; k < count; k++) {
-      removed[k] = this._list[(this._head + i + k) & this._capacityMask];
+      removed[k] = this._list[(this._head + i + k) & this._capacityMask]!;
     }
     i = (this._head + i) & this._capacityMask;
     if (index + count === size) {
@@ -341,18 +340,18 @@ export class Denque<T> {
     // No prealloc requested and the buffer is contiguous
     if (size == length && this._head < this._tail) {
       // Simply do a fast slice copy
-      return this._list.slice(this._head, this._tail);
+      return this._list.slice(this._head, this._tail) as T[];
     }
 
-    const dest = new Array(size);
+    const dest = new Array<T>(size);
 
     let k = 0;
     let i;
     if (fullCopy || this._head > this._tail) {
-      for (i = this._head; i < capacity; i++) dest[k++] = src[i];
-      for (i = 0; i < this._tail; i++) dest[k++] = src[i];
+      for (i = this._head; i < capacity; i++) dest[k++] = src[i]!;
+      for (i = 0; i < this._tail; i++) dest[k++] = src[i]!;
     } else {
-      for (i = this._head; i < this._tail; i++) dest[k++] = src[i];
+      for (i = this._head; i < this._tail; i++) dest[k++] = src[i]!;
     }
 
     return dest;

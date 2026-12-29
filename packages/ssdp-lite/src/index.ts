@@ -13,7 +13,6 @@
 import { createSocket, type RemoteInfo, type Socket } from 'node:dgram';
 import { lookup } from 'node:dns';
 import { EventEmitter } from 'node:events';
-import { type AddressInfo } from 'node:net';
 import { hostname, networkInterfaces } from 'node:os';
 
 const HTTP_HEADER = /HTTP\/\d{1}\.\d{1} \d+ .*/;
@@ -32,7 +31,7 @@ export type Logger = {
   info(...args: unknown[]): void;
   warn(...args: unknown[]): void;
   error(...args: unknown[]): void;
-}
+};
 
 /**
  * Operating mode of an SSDP instance.
@@ -95,7 +94,7 @@ export type SsdpOptions = {
 
   /** Custom logger. Defaults to a no-op logger. */
   logger?: Logger;
-}
+};
 
 /** Headers of an SSDP message, keyed by uppercase header name. */
 export type SsdpHeaders = Record<string, string>;
@@ -105,7 +104,7 @@ export type SsdpEvents = {
   'advertise-alive': (headers: SsdpHeaders) => void;
   'advertise-bye': (headers: SsdpHeaders) => void;
   response: (message: string, remoteInfo: RemoteInfo) => void;
-}
+};
 
 // These mirror the values in package.json; they are hardcoded here because
 // importing package.json at runtime would not work reliably in every
@@ -114,7 +113,9 @@ export type SsdpEvents = {
 const MODULE_NAME = '@skybrush/ssdp-lite';
 const MODULE_VERSION = '1.0.0';
 
-const nop = (): void => {};
+const nop = (): void => {
+  /* do nothing */
+};
 
 function createNopLogger(): Logger {
   return { trace: nop, debug: nop, info: nop, warn: nop, error: nop };

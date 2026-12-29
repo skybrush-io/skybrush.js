@@ -23,7 +23,7 @@ const style = {
 export type BackgroundHintProps = {
   button?: React.ReactNode;
   header?: string;
-  icon?: React.ReactElement;
+  icon?: React.ReactElement<{ style?: React.CSSProperties }>;
   iconColor?: string;
   text?: string;
 } & BoxProps;
@@ -61,7 +61,9 @@ const BackgroundHint = ({
       <div>
         {icon && (
           <Box sx={{ pb: 2 }}>
-            {React.cloneElement(icon, { style: iconStyle } as any)}
+            {/* The icon is provided by the caller; we only add a style to it */}
+            {/* eslint-disable-next-line @eslint-react/no-clone-element */}
+            {React.cloneElement(icon, { style: iconStyle })}
           </Box>
         )}
         {header && (

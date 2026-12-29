@@ -2,7 +2,7 @@ import useAsyncEffect from './hooks/useAsyncEffect.js';
 
 let warned = false;
 
-type PreventDisplaySleepToken = unknown & { readonly '': unique symbol };
+type PreventDisplaySleepToken = { readonly '': unique symbol };
 
 type WindowWithBridge = {
   preventDisplaySleep: () => PreventDisplaySleepToken;
