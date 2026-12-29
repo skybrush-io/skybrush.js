@@ -15,14 +15,14 @@ export type UpdateInfo = {
 /**
  * Events emitted by the updater subsystem.
  */
-export interface UpdaterEvents {
+export type UpdaterEvents = {
   'state-changed': (state: UpdateInfo) => void;
 }
 
 /**
  * Async API provided in the renderer side that can be used to interact with the updater.
  */
-export interface UpdaterApi {
+export type UpdaterApi = {
   checkForUpdates(options?: CheckForUpdateOptions): Promise<UpdateInfo>;
   isSupported(): boolean;
   quitAndInstallUpdate(options?: CheckForUpdateOptions): Promise<void>;

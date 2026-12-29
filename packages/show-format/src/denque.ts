@@ -1,7 +1,7 @@
 // Vendored copy of 'denque', which is now archived on Github. Source reformatted and
 // converted to TypeScript.
 
-export interface IDenqueOptions {
+export type IDenqueOptions = {
   capacity?: number;
 }
 
@@ -44,12 +44,12 @@ export class Denque<T> {
    * @returns {*}
    */
   peekAt(index: number): T | undefined {
-    var i = index;
+    let i = index;
     // expect a number or return undefined
     if (i !== (i | 0)) {
       return void 0;
     }
-    var len = this.size();
+    const len = this.size();
     if (i >= len || i < -len) return undefined;
     if (i < 0) i += len;
     i = (this._head + i) & this._capacityMask;
@@ -110,7 +110,7 @@ export class Denque<T> {
    */
   unshift(item: T): number {
     if (arguments.length === 0) return this.size();
-    var len = this._list.length;
+    const len = this._list.length;
     this._head = (this._head - 1 + len) & this._capacityMask;
     this._list[this._head] = item;
     if (this._tail === this._head) this._growArray();
@@ -124,9 +124,9 @@ export class Denque<T> {
    * Returns undefined if the list is empty.
    */
   shift(): T | undefined {
-    var head = this._head;
+    const head = this._head;
     if (head === this._tail) return undefined;
-    var item = this._list[head];
+    const item = this._list[head];
     this._list[head] = undefined;
     this._head = (head + 1) & this._capacityMask;
     if (head < 2 && this._tail > 10000 && this._tail <= this._list.length >>> 2)
@@ -139,7 +139,7 @@ export class Denque<T> {
    */
   push(item: T): number {
     if (arguments.length === 0) return this.size();
-    var tail = this._tail;
+    const tail = this._tail;
     this._list[tail] = item;
     this._tail = (tail + 1) & this._capacityMask;
     if (this._tail === this._head) {
@@ -157,11 +157,11 @@ export class Denque<T> {
    * Returns undefined if the list is empty.
    */
   pop(): T | undefined {
-    var tail = this._tail;
+    const tail = this._tail;
     if (tail === this._head) return undefined;
-    var len = this._list.length;
+    const len = this._list.length;
     this._tail = (tail - 1 + len) & this._capacityMask;
-    var item = this._list[this._tail];
+    const item = this._list[this._tail];
     this._list[this._tail] = undefined;
     if (this._head < 2 && tail > 10000 && tail <= len >>> 2)
       this._shrinkArray();
@@ -173,19 +173,19 @@ export class Denque<T> {
    * Returns undefined if the list is empty.
    */
   removeOne(index: number): T | undefined {
-    var i = index;
+    let i = index;
     // expect a number or return undefined
     if (i !== (i | 0)) {
       return void 0;
     }
     if (this._head === this._tail) return void 0;
-    var size = this.size();
-    var len = this._list.length;
+    const size = this.size();
+    const len = this._list.length;
     if (i >= size || i < -size) return void 0;
     if (i < 0) i += size;
     i = (this._head + i) & this._capacityMask;
-    var item = this._list[i];
-    var k;
+    const item = this._list[i];
+    let k;
     if (index < size / 2) {
       for (k = index; k > 0; k--) {
         this._list[i] = this._list[(i = (i - 1 + len) & this._capacityMask)];
@@ -208,16 +208,16 @@ export class Denque<T> {
    * Returns undefined if the list is empty.
    */
   remove(index: number, count: number): T[] | undefined {
-    var i = index;
-    var removed;
-    var del_count = count;
+    let i = index;
+    let removed;
+    let del_count = count;
     // expect a number or return undefined
     if (i !== (i | 0)) {
       return void 0;
     }
     if (this._head === this._tail) return void 0;
-    var size = this.size();
-    var len = this._list.length;
+    const size = this.size();
+    const len = this._list.length;
     if (i >= size || i < -size || count < 1) return void 0;
     if (i < 0) i += size;
     if (count === 1 || !count) {
@@ -231,7 +231,7 @@ export class Denque<T> {
       return removed;
     }
     if (i + count > size) count = size - i;
-    var k;
+    let k;
     removed = new Array(count);
     for (k = 0; k < count; k++) {
       removed[k] = this._list[(this._head + i + k) & this._capacityMask];
@@ -315,14 +315,14 @@ export class Denque<T> {
    * @private
    */
   private _fromArray(array: T[]): void {
-    var length = array.length;
-    var capacity = this._nextPowerOf2(length);
+    const length = array.length;
+    const capacity = this._nextPowerOf2(length);
 
     this._list = new Array(capacity);
     this._capacityMask = capacity - 1;
     this._tail = length;
 
-    for (var i = 0; i < length; i++) this._list[i] = array[i];
+    for (let i = 0; i < length; i++) this._list[i] = array[i];
   }
 
   /**
@@ -333,9 +333,9 @@ export class Denque<T> {
    * @private
    */
   private _copyArray(fullCopy: boolean, size?: number) {
-    var src = this._list;
-    var capacity = src.length;
-    var length = this.length;
+    const src = this._list;
+    const capacity = src.length;
+    const length = this.length;
     size = size ?? length;
 
     // No prealloc requested and the buffer is contiguous
@@ -344,10 +344,10 @@ export class Denque<T> {
       return this._list.slice(this._head, this._tail);
     }
 
-    var dest = new Array(size);
+    const dest = new Array(size);
 
-    var k = 0;
-    var i;
+    let k = 0;
+    let i;
     if (fullCopy || this._head > this._tail) {
       for (i = this._head; i < capacity; i++) dest[k++] = src[i];
       for (i = 0; i < this._tail; i++) dest[k++] = src[i];
@@ -365,7 +365,7 @@ export class Denque<T> {
   private _growArray() {
     if (this._head != 0) {
       // double array size and copy existing data, head to end, then beginning to tail.
-      var newList = this._copyArray(true, this._list.length << 1);
+      const newList = this._copyArray(true, this._list.length << 1);
 
       this._tail = this._list.length;
       this._head = 0;
@@ -395,8 +395,8 @@ export class Denque<T> {
    * @returns {number}
    */
   private _nextPowerOf2(num: number): number {
-    var log2 = Math.log(num) / Math.log(2);
-    var nextPow2 = 1 << (log2 + 1);
+    const log2 = Math.log(num) / Math.log(2);
+    const nextPow2 = 1 << (log2 + 1);
 
     return Math.max(nextPow2, 4);
   }

@@ -33,7 +33,7 @@ export function getEnvironmentTypeFromSpecification(
  */
 export function getTrajectoriesFromSpecification(
   spec: ShowSpecification | null | undefined
-): (Trajectory | undefined)[] {
+): Array<Trajectory | undefined> {
   return (spec?.swarm?.drones ?? []).map((drone) => {
     const trajectory = drone?.settings?.trajectory;
     return isValidTrajectory(trajectory) ? trajectory : undefined;
@@ -47,7 +47,7 @@ export function getTrajectoriesFromSpecification(
  */
 export function getLightProgramsFromSpecification(
   spec: ShowSpecification | null | undefined
-): (LightProgram | undefined)[] {
+): Array<LightProgram | undefined> {
   return (spec?.swarm?.drones ?? []).map((drone) => {
     const lightProgram = drone?.settings?.lights;
     return isValidLightProgram(lightProgram) ? lightProgram : undefined;
@@ -61,7 +61,7 @@ export function getLightProgramsFromSpecification(
  */
 export function getPyroProgramsFromSpecification(
   spec: ShowSpecification | null | undefined
-): (PyroProgram | undefined)[] {
+): Array<PyroProgram | undefined> {
   return (spec?.swarm?.drones ?? []).map((drone) => {
     const pyroProgram = drone?.settings?.pyro;
     return isValidPyroProgram(pyroProgram) ? pyroProgram : undefined;
@@ -76,7 +76,7 @@ export function getPyroProgramsFromSpecification(
  */
 export function getYawControlsFromSpecification(
   spec: ShowSpecification | null | undefined
-): (YawControl | undefined)[] {
+): Array<YawControl | undefined> {
   return (spec?.swarm?.drones ?? []).map((drone) => {
     const yawControl = drone?.settings?.yawControl;
     return isValidYawControl(yawControl) ? yawControl : undefined;

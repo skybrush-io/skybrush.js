@@ -18,18 +18,18 @@ import useConditionalCSS from './hooks/useConditionalCSS.js';
 import useDarkMode from './hooks/useDarkMode.js';
 
 declare module '@mui/material/styles' {
-  interface TypeText {
+  type TypeText = {
     hint: string;
   }
 
-  interface Color {
+  type Color = {
     main: string;
     dark: string;
   }
 }
 
 declare module '@mui/material/Button' {
-  interface ButtonPropsColorOverrides {
+  type ButtonPropsColorOverrides = {
     grey: true;
   }
 }

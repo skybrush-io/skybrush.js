@@ -5,7 +5,7 @@ import { getEventEmitter, overrideApi } from '../core/api.js';
 import { CONTEXT_API_KEY, IPC_NAMES } from '../core/constants.js';
 import type { UpdateInfo, UpdaterApi } from '../core/types.js';
 
-let _initialized: boolean = false;
+let _initialized = false;
 
 /**
  * Initializes the updater integration in a renderer process and returns an API for

@@ -178,7 +178,7 @@ test('light program with invalid command sequences', () => {
     ev(2);
   }).toThrow(/Found end loop command/);
   expect(() =>
-    createColorEvaluator({ version: 66, data: '' } as LightProgram)
+    createColorEvaluator({ version: 66, data: '' })
   ).toThrow(/version/);
   expect(() => {
     const ev = createColorEvaluator(Uint8Array.from([3, 0xff, 0xff, 0xff]));

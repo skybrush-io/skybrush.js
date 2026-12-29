@@ -769,6 +769,6 @@ test('trajectory duration', () => {
     getTrajectoryDuration({
       version: 1,
       points: [[0, [0, 0, 0], []]],
-    } as Trajectory)
+    })
   ).toBe(0);
 });

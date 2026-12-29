@@ -28,8 +28,8 @@ AFrame.registerComponent('meshline', {
     sizeAttenuation: { default: 0 },
     path: {
       default: [
-        { x: -0.5, y: 0, z: 0 } as Coordinate,
-        { x: 0.5, y: 0, z: 0 } as Coordinate,
+        { x: -0.5, y: 0, z: 0 },
+        { x: 0.5, y: 0, z: 0 },
       ],
       // Deserialize path in the form of comma-separated vec3s: `0 0 0, 1 1 1, 2 0 3`.
       parse(value: Coordinate[] | string) {

@@ -26,7 +26,7 @@ const LOOPBACK_ADDRESS = '127.0.0.1';
  * original package used. The default is a no-op logger; pass your own via
  * `SsdpOptions.logger` if you want logging.
  */
-export interface Logger {
+export type Logger = {
   trace(...args: unknown[]): void;
   debug(...args: unknown[]): void;
   info(...args: unknown[]): void;
@@ -50,7 +50,7 @@ export interface Logger {
  */
 export type SsdpMode = 'normal' | 'stealth';
 
-export interface SsdpOptions {
+export type SsdpOptions = {
   /** SSDP signature. Defaults to a generated signature. */
   ssdpSig?: string;
 
@@ -101,7 +101,7 @@ export interface SsdpOptions {
 export type SsdpHeaders = Record<string, string>;
 
 /** Event map of the `SSDP` class. */
-export interface SsdpEvents {
+export type SsdpEvents = {
   'advertise-alive': (headers: SsdpHeaders) => void;
   'advertise-bye': (headers: SsdpHeaders) => void;
   response: (message: string, remoteInfo: RemoteInfo) => void;
@@ -201,13 +201,13 @@ export class SSDP extends EventEmitter {
   private _httphost: string | undefined;
 
   /** Interface addresses on which we have joined the multicast group. */
-  private readonly _memberships: Set<string> = new Set();
+  private readonly _memberships = new Set<string>();
 
   /** Whether we have already warned that no multicast group could be joined. */
   private _warnedAboutMemberships = false;
 
   /** Timers of the advertisement schedule; cleared by `stop()`. */
-  private readonly _timers: Set<ReturnType<typeof setTimeout>> = new Set();
+  private readonly _timers = new Set<ReturnType<typeof setTimeout>>();
   private _adInterval: ReturnType<typeof setInterval> | undefined;
 
   private _bound = false;
@@ -286,7 +286,7 @@ export class SSDP extends EventEmitter {
     this.sock.on('listening', () => {
       this._bound = true;
 
-      const addr = this.sock.address() as AddressInfo;
+      const addr = this.sock.address();
       this._logger.info(
         `SSDP listening on http://${addr.address}:${addr.port}`
       );
@@ -779,7 +779,7 @@ export class SSDP extends EventEmitter {
     event: string | symbol,
     listener: (...args: unknown[]) => void
   ): this {
-    return super.on(event, listener as (...args: unknown[]) => void);
+    return super.on(event, listener);
   }
 }
 

@@ -42,11 +42,11 @@ export function* autoUpdaterSaga(
   while (true) {
     const eventWatcherTask: Task<void> = yield fork(
       watchUpdaterEvents,
-      updater!
+      updater
     );
     const actionWatcherTask: Task<void> = yield fork(
       watchActions,
-      updater!,
+      updater,
       options
     );
 
@@ -94,7 +94,7 @@ function* watchActions(
   updater: UpdaterApi,
   options: UpdaterSagaOptions
 ): Generator<any, void, any> {
-  const { checkForUpdates, quitAndInstallUpdate } = updater!;
+  const { checkForUpdates, quitAndInstallUpdate } = updater;
   const {
     initialUpdateCheckDelaySec = INITIAL_UPDATE_CHECK_DELAY_SEC,
     updateCheckIntervalSec = UPDATE_CHECK_INTERVAL_SEC,

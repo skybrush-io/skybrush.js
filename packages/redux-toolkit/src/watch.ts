@@ -18,7 +18,7 @@ export function watch<T>(
   let currentValue = getState();
   return function w(fn: ListenerFn<T>) {
     return function () {
-      let newValue = getState();
+      const newValue = getState();
       if (!compare(currentValue, newValue)) {
         const oldValue = currentValue;
         currentValue = newValue;

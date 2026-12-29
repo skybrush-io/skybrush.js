@@ -20,9 +20,9 @@ function useAsyncEffect<T>(
   const inputs: any[] = destroy ? args[1] : maybeDestroy;
 
   useEffect(() => {
-    var result: T;
-    var mounted = true;
-    var maybePromise = effect(function () {
+    let result: T;
+    let mounted = true;
+    const maybePromise = effect(function () {
       return mounted;
     });
 

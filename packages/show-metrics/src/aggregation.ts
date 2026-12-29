@@ -5,7 +5,7 @@ import type { SampleVector } from './sampling.js';
  * consistent result object.
  */
 export type SampleAggregator<TValue, TResult> = (
-  samples: SampleVector<TValue>[],
+  samples: Array<SampleVector<TValue>>,
   timestamps: number[]
 ) => TResult;
 
@@ -29,7 +29,7 @@ export type MinimumAndMaximumSampleVectors = [
  * @param timestamps Time instants corresponding to the sample vector positions.
  */
 export function getMinimumAndMaximumSampleVectors(
-  samplesByItems: SampleVector<number>[],
+  samplesByItems: Array<SampleVector<number>>,
   timestamps: number[]
 ): MinimumAndMaximumSampleVectors {
   if (samplesByItems.length === 0) {
@@ -44,7 +44,7 @@ export function getMinimumAndMaximumSampleVectors(
     let maximumValue = Number.NEGATIVE_INFINITY;
 
     for (const samples of samplesByItems) {
-      const value = samples[index]!;
+      const value = samples[index];
       minimumValue = Math.min(minimumValue, value);
       maximumValue = Math.max(maximumValue, value);
     }
