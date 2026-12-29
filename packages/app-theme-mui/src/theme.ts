@@ -17,22 +17,26 @@ import { defaultFont } from './fonts.js';
 import useConditionalCSS from './hooks/useConditionalCSS.js';
 import useDarkMode from './hooks/useDarkMode.js';
 
+// Module augmentation works only with interfaces. Type aliases cannot be
+// merged with the declarations in MUI.
+/* eslint-disable @typescript-eslint/consistent-type-definitions */
 declare module '@mui/material/styles' {
-  type TypeText = {
+  interface TypeText {
     hint: string;
   }
 
-  type Color = {
+  interface Color {
     main: string;
     dark: string;
   }
 }
 
 declare module '@mui/material/Button' {
-  type ButtonPropsColorOverrides = {
+  interface ButtonPropsColorOverrides {
     grey: true;
   }
 }
+/* eslint-enable @typescript-eslint/consistent-type-definitions */
 
 /**
  * Types of themes that we support in this framework.
