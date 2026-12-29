@@ -1,6 +1,6 @@
 {
   "name": "@skybrush/redux-toolkit",
-  "version": "5.1.0",
+  "version": "5.1.1",
   "description": "Redux-related tools for Skybrush apps",
   "type": "module",
   "author": "CollMot Robotics Ltd",
