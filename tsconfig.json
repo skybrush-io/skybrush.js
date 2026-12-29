@@ -19,7 +19,7 @@
     "strict": true,
     "sourceMap": true,
     "typeRoots": ["./types", "./node_modules/@types"],
-    "types": ["node"],
+    "types": ["jest", "node"],
     "verbatimModuleSyntax": true,
   },
   "exclude": [
