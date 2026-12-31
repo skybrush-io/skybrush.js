@@ -7,6 +7,7 @@ import {
   trajectorySegmentsInTimeWindow,
   convertTrajectorySegmentsToTimedBezierCurve,
 } from '../dist/index.js';
+import { truncateTrajectoryAt } from '../dist/trajectory.js';
 import type { StrideOptions, Trajectory, Vector3Tuple } from '../dist/types.js';
 import { shuffle } from '../dist/utils.js';
 
@@ -771,4 +772,49 @@ test('trajectory duration', () => {
       points: [[0, [0, 0, 0], []]],
     })
   ).toBe(0);
+});
+
+test('truncating a trajectory at a keypoint', () => {
+  const result = truncateTrajectoryAt(trajectory, 56);
+
+  expect(result.map(([t]) => t)).toEqual([6, 12, 28, 44, 56]);
+  expect(result.at(-1)).toEqual([56, [-6, -6, 18], []]);
+});
+
+test('truncating a trajectory in the middle of a segment', () => {
+  const ev = createPositionEvaluator(trajectory);
+
+  // Linear segment between T=44 and T=56
+  const linear = truncateTrajectoryAt(trajectory, 50);
+  expect(linear.map(([t]) => t)).toEqual([6, 12, 28, 44, 50]);
+  vector3Equals(linear.at(-1)![1], [-3, -3, 15]);
+  expect(linear.at(-1)![2]).toEqual([]);
+
+  // Cubic segment between T=12 and T=28
+  const curved = truncateTrajectoryAt(trajectory, 20);
+  expect(curved.map(([t]) => t)).toEqual([6, 12, 20]);
+  expect(curved.at(-1)![2]).toHaveLength(2);
+
+  const evCurved = createPositionEvaluator({
+    version: 1,
+    takeoffTime: 0,
+    points: curved,
+  });
+  for (const t of [0, 6, 9, 12, 14, 17, 20]) {
+    vector3Equals(evCurved(t), ev(t));
+  }
+});
+
+test('truncating a trajectory after its end', () => {
+  const result = truncateTrajectoryAt(trajectory, 100);
+
+  expect(result).toHaveLength(trajectory.points.length + 1);
+  expect(result.at(-2)![0]).toBe(66);
+  expect(result.at(-1)).toEqual([100, [6, 3, 0], []]);
+});
+
+test('truncating a trajectory does not modify the input', () => {
+  const copy = structuredClone(trajectory);
+  truncateTrajectoryAt(trajectory, 20);
+  expect(trajectory).toEqual(copy);
 });

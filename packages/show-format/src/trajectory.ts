@@ -539,6 +539,53 @@ export function getTrajectorySegmentsInTimeWindow(
   return result;
 }
 
+/**
+ * Converts the keypoints of a trajectory to absolute timestamps and truncates
+ * the trajectory at the given time. The given time must not be earlier than
+ * the takeoff time. The returned list always ends with a keypoint at the
+ * given time.
+ */
+export function truncateTrajectoryAt(
+  trajectory: Trajectory,
+  time: number
+): TrajectorySegment[] {
+  const takeoffTime = trajectory.takeoffTime ?? 0;
+  const absolute: TrajectorySegment[] = trajectory.points.map(
+    ([t, point, controlPoints]) => [t + takeoffTime, point, controlPoints]
+  );
+  const first = absolute[0];
+  const result: TrajectorySegment[] = [first];
+
+  for (let i = 1; i < absolute.length; i++) {
+    const previous = absolute[i - 1];
+    const current = absolute[i];
+
+    if (current[0] <= time) {
+      result.push(current);
+      continue;
+    }
+
+    if (previous[0] < time) {
+      const curve = convertTrajectorySegmentsToTimedBezierCurve(
+        previous,
+        current
+      );
+      const [head] = splitTimedBezierCurveAt(curve, time);
+      const points = head.points;
+      result.push([time, points.at(-1)!, points.slice(1, -1)]);
+    }
+
+    break;
+  }
+
+  const last = result.at(-1)!;
+  if (last[0] < time) {
+    result.push([time, last[1], []]);
+  }
+
+  return result;
+}
+
 // #region Deprecations
 
 const _deprecationWarningsPrinted = {
