@@ -1,6 +1,6 @@
 {
   "name": "@skybrush/show-format",
-  "version": "5.9.0",
+  "version": "5.9.1",
   "description": "Skybrush show format loader",
   "type": "module",
   "author": "CollMot Robotics Ltd",
@@ -27,7 +27,7 @@
   "dependencies": {
     "@apidevtools/json-schema-ref-parser": "9.1.2",
     "@skybrush/file-formats-doc": "^1.4.1",
-    "@skybrush/math": "^1.2.0",
+    "@skybrush/math": "^1.3.0",
     "bezier-js": "^6.1.4",
     "core-js": "^3.49.0",
     "js-base64": "^3.7.8",
