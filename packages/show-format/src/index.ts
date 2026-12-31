@@ -44,6 +44,7 @@ export {
   validateTrajectory,
   validateYawControl,
 } from './validation.js';
+export { TrajectoryBuilder } from './trajectory-builder.js';
 export { default as Vector3Array } from './vector3-array.js';
 export { default as createYawControlPlayer } from './yaw-control.js';
 

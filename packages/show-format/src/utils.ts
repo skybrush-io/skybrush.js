@@ -21,6 +21,18 @@ export function bisect<T>(items: T[], x: T, lo = 0, hi: number = items.length) {
 }
 
 /**
+ * Ensures that the given duration is positive and finite. Throws a RangeError
+ * if not.
+ *
+ * @param duration - the duration to validate
+ */
+export function ensurePositiveDuration(duration: number) {
+  if (!(duration > 0) || !Number.isFinite(duration)) {
+    throw new RangeError('Duration must be positive and finite');
+  }
+}
+
+/**
  * Async function that blocks until the next idle cycle of the browser or the
  * Node environment. Used to ensure that the browser UI does not block when
  * resolving references in the show file.
