@@ -17,7 +17,7 @@ import { SpatialIndex } from './spatial-index.js';
  * The detector reuses its internal buffers between calls. It does not
  * allocate memory unless the number of points grows.
  */
-export class Proximit yDetector {
+export class ProximityDetector {
   private readonly _index = new SpatialIndex(3);
   private _result: Uint8Array = new Uint8Array(0);
   private _minDistanceSq = 0;
