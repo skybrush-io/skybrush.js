@@ -4,9 +4,6 @@ import {
   getTravelVelocityForDistance,
 } from '../dist/motion.js';
 
-const vec = (): Vector3 => ({ x: 0, y: 0, z: 0 });
-const speed = (v: Vector3) => Math.hypot(v.x, v.y, v.z);
-
 describe('getTravelVelocityForDistance', () => {
   it('returns infinity for invalid inputs', () => {
     expect(getTravelVelocityForDistance(-1, 10, 2)).toBe(Infinity);
