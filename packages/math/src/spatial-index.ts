@@ -401,11 +401,46 @@ export class SpatialIndex {
 
   /**
    * Returns the index of the point nearest to the query point among the
-   * points within `maxRadius`, or -1 if there is no such point.
+   * points within `maxRadius`, or -1 if there is no such point. The point with
+   * the lowest index wins among equally near points.
    */
   nearest(x: number, y: number, z: number, maxRadius: number): number {
+    this._findNearest(x, y, z, maxRadius);
+    return this._best;
+  }
+
+  /**
+   * Returns the index of the point nearest to the query point among the
+   * points within `maxRadius`, together with its distance from the query
+   * point. Returns `[-1, Infinity]` if there is no such point. The point with
+   * the lowest index wins among equally near points.
+   */
+  nearestWithDistance(
+    x: number,
+    y: number,
+    z: number,
+    maxRadius: number
+  ): [index: number, distance: number] {
+    this._findNearest(x, y, z, maxRadius);
+    return this._best < 0
+      ? [-1, Number.POSITIVE_INFINITY]
+      : [this._best, Math.sqrt(this._bestDistanceSq)];
+  }
+
+  /**
+   * Finds the point nearest to the query point within `maxRadius`. Stores its
+   * index in `_best` (-1 if there is no such point) and its squared distance
+   * in `_bestDistanceSq`.
+   */
+  private _findNearest(
+    x: number,
+    y: number,
+    z: number,
+    maxRadius: number
+  ): void {
+    this._best = -1;
     if (this._size === 0 || !(maxRadius >= 0)) {
-      return -1;
+      return;
     }
 
     const dim = this.dimensions;
@@ -428,7 +463,9 @@ export class SpatialIndex {
         }
       }
 
-      return best;
+      this._best = best;
+      this._bestDistanceSq = bestDistanceSq;
+      return;
     }
 
     if (dim === 2) {
@@ -437,7 +474,6 @@ export class SpatialIndex {
 
     // The cell of the query point usually contains a close point. Finding it
     // first shrinks the region that the rest of the search has to cover.
-    this._best = -1;
     this._bestDistanceSq = maxRadius * maxRadius;
     const cx = Math.floor(x / cell);
     const cy = Math.floor(y / cell);
@@ -484,8 +520,6 @@ export class SpatialIndex {
         }
       }
     }
-
-    return this._best;
   }
 
   private _ensureCapacity(count: number) {

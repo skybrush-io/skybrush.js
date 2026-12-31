@@ -147,9 +147,25 @@ describe('SpatialIndex', () => {
               () => (random() - 0.5) * size
             );
             const maxRadius = random() * cellSize * (n % 5 === 0 ? 50 : 3);
+            const expected = bruteNearest(positions, dim, count, q, maxRadius);
             expect(index.nearest(q[0], q[1], q[2] ?? 0, maxRadius)).toBe(
-              bruteNearest(positions, dim, count, q, maxRadius)
+              expected
             );
+
+            const [found, distance] = index.nearestWithDistance(
+              q[0],
+              q[1],
+              q[2] ?? 0,
+              maxRadius
+            );
+            expect(found).toBe(expected);
+            if (expected < 0) {
+              expect(distance).toBe(Number.POSITIVE_INFINITY);
+            } else {
+              expect(distance).toBe(
+                Math.sqrt(distanceSq(positions, dim, expected, q))
+              );
+            }
           }
         }
       });
@@ -246,6 +262,10 @@ describe('SpatialIndex', () => {
     const index = new SpatialIndex(3).build(new Float64Array(0), 0, 1);
     expect(index.size).toBe(0);
     expect(index.nearest(0, 0, 0, 10)).toBe(-1);
+    expect(index.nearestWithDistance(0, 0, 0, 10)).toEqual([
+      -1,
+      Number.POSITIVE_INFINITY,
+    ]);
     expect(collectShell(index, [0, 0, 0], 0, 10)).toEqual([]);
 
     expect(() => index.build(new Float64Array(3), 1, 0)).toThrow(RangeError);
