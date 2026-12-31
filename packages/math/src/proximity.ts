@@ -3,35 +3,7 @@
  * than a given distance.
  */
 
-/**
- * Offsets of the neighboring cells in the grid, including the cell itself.
- */
-const NEIGHBOR_OFFSETS: ReadonlyArray<readonly [number, number, number]> =
-  (() => {
-    const result: Array<[number, number, number]> = [];
-    for (let dx = -1; dx <= 1; dx++) {
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dz = -1; dz <= 1; dz++) {
-          result.push([dx, dy, dz]);
-        }
-      }
-    }
-
-    return result;
-  })();
-
-/**
- * Hashes the integer coordinates of a grid cell into a bucket index of a hash
- * table whose size is a power of two.
- */
-function hashCell(x: number, y: number, z: number, mask: number): number {
-  return (
-    (Math.imul(x, 73_856_093) ^
-      Math.imul(y, 19_349_663) ^
-      Math.imul(z, 83_492_791)) &
-    mask
-  );
-}
+import { SpatialIndex } from './spatial-index.js';
 
 /**
  * Finds all pairs of points that are closer to each other than a given
@@ -45,13 +17,10 @@ function hashCell(x: number, y: number, z: number, mask: number): number {
  * The detector reuses its internal buffers between calls. It does not
  * allocate memory unless the number of points grows.
  */
-export class ProximityDetector {
-  // Cell coordinates are stored as doubles. Int32 storage would wrap around
-  // for large coordinates or small thresholds, and pairs in two neighboring
-  // cells on the two sides of the wrap-around point would be missed.
-  private _cells = new Float64Array(0);
-  private _heads = new Int32Array(0);
-  private _next = new Int32Array(0);
+export class Proximit yDetector {
+  private readonly _index = new SpatialIndex(3);
+  private _result: Uint8Array = new Uint8Array(0);
+  private _minDistanceSq = 0;
 
   /**
    * Finds all pairs of points that are closer to each other than the given
@@ -79,94 +48,23 @@ export class ProximityDetector {
       return;
     }
 
-    this._ensureCapacity(count);
-
-    const cells = this._cells;
-    const heads = this._heads;
-    const next = this._next;
-    const mask = heads.length - 1;
-    const minDistanceSq = minDistance * minDistance;
-
-    heads.fill(-1);
-
-    for (let i = 0; i < count; i++) {
-      const x = positions[3 * i];
-      const y = positions[3 * i + 1];
-      const z = positions[3 * i + 2];
-
-      if (
-        (include !== undefined && !include(i)) ||
-        !Number.isFinite(x) ||
-        !Number.isFinite(y) ||
-        !Number.isFinite(z)
-      ) {
-        next[i] = -2;
-        continue;
-      }
-
-      const cx = Math.floor(x / minDistance);
-      const cy = Math.floor(y / minDistance);
-      const cz = Math.floor(z / minDistance);
-      const bucket = hashCell(cx, cy, cz, mask);
-
-      cells[3 * i] = cx;
-      cells[3 * i + 1] = cy;
-      cells[3 * i + 2] = cz;
-      next[i] = heads[bucket];
-      heads[bucket] = i;
-    }
-
-    for (let i = 0; i < count; i++) {
-      if (next[i] === -2) {
-        continue;
-      }
-
-      const cx = cells[3 * i];
-      const cy = cells[3 * i + 1];
-      const cz = cells[3 * i + 2];
-
-      for (const [dx, dy, dz] of NEIGHBOR_OFFSETS) {
-        const nx = cx + dx;
-        const ny = cy + dy;
-        const nz = cz + dz;
-
-        // Different cells may share a bucket. Checking the cell coordinates
-        // ensures that each pair is examined only once.
-        let j = heads[hashCell(nx, ny, nz, mask)];
-        while (j >= 0) {
-          if (
-            j > i &&
-            cells[3 * j] === nx &&
-            cells[3 * j + 1] === ny &&
-            cells[3 * j + 2] === nz
-          ) {
-            const ddx = positions[3 * i] - positions[3 * j];
-            const ddy = positions[3 * i + 1] - positions[3 * j + 1];
-            const ddz = positions[3 * i + 2] - positions[3 * j + 2];
-            if (ddx * ddx + ddy * ddy + ddz * ddz < minDistanceSq) {
-              result[i] = 1;
-              result[j] = 1;
-            }
-          }
-
-          j = next[j];
-        }
-      }
-    }
+    this._result = result;
+    this._minDistanceSq = minDistance * minDistance;
+    this._index
+      .build(positions, count, minDistance, include)
+      .forEachPairWithin(minDistance, this._markPair);
   }
 
-  private _ensureCapacity(count: number) {
-    if (this._next.length >= count) {
-      return;
+  // Pairs exactly at the threshold are within the radius of the index but
+  // are not too close
+  private readonly _markPair = (
+    first: number,
+    second: number,
+    distanceSq: number
+  ): void => {
+    if (distanceSq < this._minDistanceSq) {
+      this._result[first] = 1;
+      this._result[second] = 1;
     }
-
-    let tableSize = 1;
-    while (tableSize < 2 * count) {
-      tableSize *= 2;
-    }
-
-    this._cells = new Float64Array(3 * count);
-    this._heads = new Int32Array(tableSize);
-    this._next = new Int32Array(count);
-  }
+  };
 }

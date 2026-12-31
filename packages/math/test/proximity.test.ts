@@ -1,5 +1,7 @@
 import { ProximityDetector } from '../dist/proximity.js';
 
+import { createRandomGenerator } from './utils/random';
+
 /**
  * Reference implementation that checks all pairs of points.
  */
@@ -29,17 +31,6 @@ function findPointsTooCloseByBruteForce(
   }
 
   return result;
-}
-
-/**
- * Deterministic pseudo-random number generator for reproducible tests.
- */
-function createRandomGenerator(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state * 1_103_515_245 + 12_345) % 2 ** 31;
-    return state / 2 ** 31;
-  };
 }
 
 function run(
