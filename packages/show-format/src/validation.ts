@@ -9,7 +9,7 @@ import {
   type Trajectory,
   type YawControl,
 } from './types.js';
-import { isNil, isObject } from './utils.js';
+import { isFiniteNumber, isNil, isObject } from './utils.js';
 
 /**
  * Validates the version number in the given show specification. Raises an
@@ -146,7 +146,7 @@ export function validateCamera(camera: unknown): asserts camera is Camera {
   } else if (
     !Array.isArray(position) ||
     position.length < 3 ||
-    position.some((x) => typeof x !== 'number' || !Number.isFinite(x))
+    !position.every(isFiniteNumber)
   ) {
     throw new TypeError('Camera position must be a numeric array of length 3');
   }
@@ -157,7 +157,7 @@ export function validateCamera(camera: unknown): asserts camera is Camera {
   } else if (
     !Array.isArray(orientation) ||
     orientation.length < 4 ||
-    orientation.some((x) => typeof x !== 'number' || !Number.isFinite(x))
+    !orientation.every(isFiniteNumber)
   ) {
     throw new TypeError(
       'Camera orientation must be a numeric array of length 4'
@@ -221,8 +221,8 @@ export function validatePyroProgram(
     pyroProgram.events.some(
       (event) =>
         !Array.isArray(event) ||
-        typeof event[0] !== 'number' ||
-        typeof event[1] !== 'number' ||
+        !isFiniteNumber(event[0]) ||
+        !isFiniteNumber(event[1]) ||
         typeof event[2] !== 'string'
     )
   ) {
@@ -238,11 +238,10 @@ export function validatePyroProgram(
       (payload) =>
         !isObject(payload) ||
         typeof payload.name !== 'string' ||
-        (!isNil(payload.prefireTime) &&
-          typeof payload.prefireTime !== 'number') ||
-        (!isNil(payload.duration) && typeof payload.duration !== 'number') ||
-        (!isNil(payload.yaw) && typeof payload.yaw !== 'number') ||
-        (!isNil(payload.pitch) && typeof payload.pitch !== 'number')
+        (!isNil(payload.prefireTime) && !isFiniteNumber(payload.prefireTime)) ||
+        (!isNil(payload.duration) && !isFiniteNumber(payload.duration)) ||
+        (!isNil(payload.yaw) && !isFiniteNumber(payload.yaw)) ||
+        (!isNil(payload.pitch) && !isFiniteNumber(payload.pitch))
     )
   ) {
     throw new TypeError('Pyro payload schema mismatch');
@@ -277,14 +276,14 @@ export function validateTrajectory(
 
   if (
     !isNil(trajectory.takeoffTime) &&
-    typeof trajectory.takeoffTime !== 'number'
+    !isFiniteNumber(trajectory.takeoffTime)
   ) {
     throw new Error('Trajectory schema mismatch');
   }
 
   if (
     !isNil(trajectory.landingTime) &&
-    typeof trajectory.landingTime !== 'number'
+    !isFiniteNumber(trajectory.landingTime)
   ) {
     throw new Error('Trajectory schema mismatch');
   }
@@ -320,7 +319,7 @@ export function validateYawControl(
 
   if (
     !isNil(yawControl.autoYawOffset) &&
-    typeof yawControl.autoYawOffset !== 'number'
+    !isFiniteNumber(yawControl.autoYawOffset)
   ) {
     throw new TypeError('Yaw control schema mismatch');
   }

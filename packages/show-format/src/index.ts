@@ -10,6 +10,15 @@ export {
 } from './compiled.js';
 export { default as createLightProgramPlayer } from './lights.js';
 export {
+  createLightProgramPlayerWithRTHPlan,
+  createPyroProgramWithRTHPlan,
+  createTrajectoryWithRTHPlan,
+  evaluateRTHPlanAt,
+  getCollectiveRTHPlanTimes,
+  getRTHPlansFromSpecification,
+  parseRTHPlan,
+} from './rth-plan.js';
+export {
   getEnvironmentTypeFromSpecification,
   getLightProgramsFromSpecification,
   getPyroProgramsFromSpecification,
@@ -49,6 +58,7 @@ export { default as Vector3Array } from './vector3-array.js';
 export { default as createYawControlPlayer } from './yaw-control.js';
 
 export type { LightProgramLike, LightProgramPlayer } from './lights.js';
+export type { RTHAction, RTHPlan, RTHPlanEntry } from './rth-plan.js';
 export type { TrajectoryPlayer } from './trajectory.js';
 export type { YawControlPlayer } from './yaw-control.js';
 

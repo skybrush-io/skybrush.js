@@ -42,6 +42,14 @@ export const idle = async () =>
     setImmediate(resolve);
   });
 
+/**
+ * Type guard that returns whether x is a number that is neither infinite
+ * nor NaN.
+ */
+export function isFiniteNumber(x: unknown): x is number {
+  return typeof x === 'number' && Number.isFinite(x);
+}
+
 export function isNil(x: any): x is null | undefined {
   return x === null || x === undefined;
 }

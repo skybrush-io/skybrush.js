@@ -121,7 +121,11 @@ test('trajectory with invalid takeoff time', () => {
         drones: [
           {
             settings: {
-              trajectory: { version: 1, points: [], takeoffTime: 'foo' },
+              trajectory: {
+                version: 1,
+                points: [[0, [0, 0, 0], []]],
+                takeoffTime: 'foo',
+              },
             },
           },
         ],
@@ -138,7 +142,11 @@ test('trajectory with invalid landing time', () => {
         drones: [
           {
             settings: {
-              trajectory: { version: 1, points: [], landingTime: 'foo' },
+              trajectory: {
+                version: 1,
+                points: [[0, [0, 0, 0], []]],
+                landingTime: 'foo',
+              },
             },
           },
         ],
@@ -320,4 +328,43 @@ test('isValidYawControl', () => {
   expect(isValidYawControl(yawControl)).toBe(true);
   expect(isValidYawControl({ version: 1, setpoints: 5 })).toBe(false);
   expect(isValidYawControl(null)).toBe(false);
+});
+
+test('non-finite numbers are rejected', () => {
+  const nonFinite = [
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+  ];
+  const { trajectory, yawControl } = (example.swarm.drones[0] as any).settings;
+  const payload = { name: 'Payload' };
+  const pyroProgram = (events: unknown[], payloads = { 0: payload }) => ({
+    version: 1,
+    events,
+    payloads,
+  });
+
+  expect(isValidPyroProgram(pyroProgram([[1, 0, '0']]))).toBe(true);
+
+  for (const value of nonFinite) {
+    expect(isValidTrajectory({ ...trajectory, takeoffTime: value })).toBe(
+      false
+    );
+    expect(isValidTrajectory({ ...trajectory, landingTime: value })).toBe(
+      false
+    );
+    expect(isValidYawControl({ ...yawControl, autoYawOffset: value })).toBe(
+      false
+    );
+    expect(isValidPyroProgram(pyroProgram([[value, 0, '0']]))).toBe(false);
+    expect(isValidPyroProgram(pyroProgram([[1, value, '0']]))).toBe(false);
+
+    for (const key of ['prefireTime', 'duration', 'yaw', 'pitch']) {
+      expect(
+        isValidPyroProgram(
+          pyroProgram([[1, 0, '0']], { 0: { ...payload, [key]: value } })
+        )
+      ).toBe(false);
+    }
+  }
 });
