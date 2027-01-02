@@ -1,6 +1,6 @@
 import { createRng } from '../dist/rng.js';
 
-describe('createRandom', () => {
+describe('createRng', () => {
   test('produces the reference Mulberry32 sequence', () => {
     const random = createRng('mulberry32', 1);
 
