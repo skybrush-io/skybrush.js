@@ -47,3 +47,11 @@ export function getMeanAngle(angles: Degrees[]): Degrees {
   const result = toDegrees(Math.atan2(centroid[1], centroid[0]));
   return (result < 0 ? result + 360 : result) as Degrees;
 }
+
+/**
+ * Wraps an angle, specified in radians, into the range [-pi; pi).
+ */
+export function wrapAngle(angle: number): Radians {
+  const twoPi = 2 * Math.PI;
+  return (((((angle + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI) as Radians;
+}

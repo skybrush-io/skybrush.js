@@ -6,6 +6,7 @@ export * from './dynamics.js';
 export * from './polar.js';
 export * from './polygons.js';
 export * from './proximity.js';
+export * from './rng.js';
 export * from './spatial-index.js';
 export * from './types.js';
 export * from './vector-arrays.js';

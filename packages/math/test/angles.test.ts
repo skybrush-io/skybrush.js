@@ -5,6 +5,7 @@ import {
   radians,
   toDegrees,
   toRadians,
+  wrapAngle,
 } from '../dist/angles.js';
 import type { Degrees } from '../dist/types.js';
 
@@ -74,5 +75,27 @@ describe('getMeanAngle', () => {
     expectAngleClose(angle, 315);
     expect(angle).toBeGreaterThanOrEqual(0);
     expect(angle).toBeLessThan(360);
+  });
+});
+
+describe('wrapAngle', () => {
+  test('leaves angles in the range [-pi, pi) unchanged', () => {
+    expectAngleClose(wrapAngle(0), 0);
+    expectAngleClose(wrapAngle(1), 1);
+    expectAngleClose(wrapAngle(-1), -1);
+    expectAngleClose(wrapAngle(-Math.PI), -Math.PI);
+  });
+
+  test('maps pi to -pi', () => {
+    expectAngleClose(wrapAngle(Math.PI), -Math.PI);
+    expectAngleClose(wrapAngle(3 * Math.PI), -Math.PI);
+  });
+
+  test('wraps angles outside the range', () => {
+    expectAngleClose(wrapAngle(2 * Math.PI + 0.5), 0.5);
+    expectAngleClose(wrapAngle(-2 * Math.PI - 0.5), -0.5);
+    expectAngleClose(wrapAngle((-3 * Math.PI) / 2), Math.PI / 2);
+    expectAngleClose(wrapAngle((3 * Math.PI) / 2), -Math.PI / 2);
+    expectAngleClose(wrapAngle(10 * Math.PI + 1), 1);
   });
 });
