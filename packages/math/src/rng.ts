@@ -34,7 +34,7 @@ function mulberry32(seed: number): RandomNumberGenerator {
  * @returns a function that returns a new random number in the range [0; 1)
  *          on every call
  */
-export function createRandom(
+export function createRng(
   algorithm: RandomNumberGeneratorAlgorithm,
   seed: number
 ): RandomNumberGenerator {

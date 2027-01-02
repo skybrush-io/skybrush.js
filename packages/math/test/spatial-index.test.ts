@@ -1,6 +1,5 @@
 import { SpatialIndex } from '../dist/spatial-index.js';
-
-import { createRandomGenerator } from './utils/random';
+import { createRng } from '../dist/rng.js';
 
 function distanceSq(
   positions: ArrayLike<number>,
@@ -95,7 +94,7 @@ function brutePairs(
 }
 
 describe('SpatialIndex', () => {
-  const random = createRandomGenerator(7);
+  const random = createRng('mulberry32', 7);
 
   for (const dim of [2, 3] as const) {
     describe(`in ${dim}D`, () => {

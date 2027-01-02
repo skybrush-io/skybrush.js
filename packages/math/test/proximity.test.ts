@@ -1,6 +1,5 @@
 import { ProximityDetector } from '../dist/proximity.js';
-
-import { createRandomGenerator } from './utils/random';
+import { createRng } from '../dist/rng.js';
 
 /**
  * Reference implementation that checks all pairs of points.
@@ -163,7 +162,7 @@ describe('ProximityDetector', () => {
   });
 
   test('matches a brute-force search on random point clouds', () => {
-    const random = createRandomGenerator(42);
+    const random = createRng('mulberry32', 42);
     const detector = new ProximityDetector();
     const configurations: Array<[number, number, number]> = [
       // [number of points, size of bounding box, distance threshold]
